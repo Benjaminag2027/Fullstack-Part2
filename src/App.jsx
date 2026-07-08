@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import Person from './components/Person'
+import Filter from './Filter'
+import PersonForm from './PersonForm'
+import Persons from './Persons'
 
 const App = () => {
   const [persons, setPersons] = useState([
@@ -54,32 +56,14 @@ const App = () => {
     }
   }
 
-  const personsToShow = showAll
-    ? persons
-    : persons.filter(person => person.name.toLowerCase().includes(filter.toLowerCase()) === true)
-
   return (
     <div>
       <h2>Phonebook</h2>
-      <div>
-        filter shown with <input value={filter} onChange={handleFilterChange}/>
-      </div>
-      <h2>add a new</h2>
-      <form onSubmit={addPerson}>
-        <div>
-          name: <input value={newName} onChange={handleNameChange}/>
-        </div>
-        <div>
-          number: <input value={newNumber} onChange={handleNumberChange}/>
-        </div>
-        <div>
-          <button type="submit">add</button>
-        </div>
-      </form>
+      <Filter onChange={handleFilterChange}/>
+      <h3>add a new</h3>
+      <PersonForm onSubmit={addPerson} onChanges={[handleNameChange, handleNumberChange]}/>
       <h2>Numbers</h2>
-      {personsToShow.map(person => 
-          <Person key={person.name} person={person} />
-      )}
+      <Persons showAll={showAll} persons={persons} />
     </div>
   )
 }
