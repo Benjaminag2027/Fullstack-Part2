@@ -8,12 +8,25 @@ const App = () => {
   const [newName, setNewName] = useState('')
 
   const addName = (event) => {
-    event.preventDefault()
-    console.log(newName)
-    const nameObject = {
-      name: newName
+    let nameUsed = false
+
+    persons.map(person => {
+      if (person.name == newName) {
+        nameUsed = true;
+      }
+    })
+
+    if (!nameUsed) {
+      event.preventDefault()
+      console.log(newName)
+      const nameObject = {
+        name: newName
+      }
+      setPersons(persons.concat(nameObject))
     }
-    setPersons(persons.concat(nameObject))
+    else {
+      alert(newName + " is already added to the phonebook")
+    }
     setNewName('')
   }
 
