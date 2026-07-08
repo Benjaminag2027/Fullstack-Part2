@@ -24,10 +24,8 @@ const Content = (props) => {
 }
 
 const Total = (props) => {
-  let total = 0;
-  for (let i = 0; i < props.parts.length; i ++) {
-    total += props.parts[i].exercises
-  }
+  const total = props.parts.reduce((s, p) => s + p.exercises, 0)
+
   return (
     <div>
       <p><strong>total of {total} exercises</strong></p>
