@@ -1,22 +1,36 @@
 const Header = (props) => {
-  console.log(props)
+  console.log(props.course)
   return <h1>{props.course}</h1>
 }
 
 const Part = (props) => {
   return (
     <div>
-      <p>{props.part} {props.exercise}</p>
+      <p>{props.part.name} {props.part.exercises}</p>
     </div>
   )
 }
 
 const Content = (props) => {
+  const range = Array.from({ length: props.parts.length }, (_, i) => props.parts[i]);
+
   return (
     <div>
-      <Part part={props.parts[0].name} exercise={props.parts[0].exercises}/>
-      <Part part={props.parts[1].name} exercise={props.parts[1].exercises}/>
-      <Part part={props.parts[2].name} exercise={props.parts[2].exercises}/>
+      {range.map((val) => (
+        <Part part={val}/>
+      ))}
+    </div>
+  )
+}
+
+const Total = (props) => {
+  let total = 0;
+  for (let i = 0; i < props.parts.length; i ++) {
+    total += props.parts[i].exercises
+  }
+  return (
+    <div>
+      <p><strong>total of {total} exercises</strong></p>
     </div>
   )
 }
@@ -24,9 +38,9 @@ const Content = (props) => {
 const Course = (props) => {
   return (
     <div>
-      <h1>Half Stack application development</h1>
       <Header course={props.course.name}/>
       <Content parts={props.course.parts}/>
+      <Total parts={props.course.parts}/>
     </div>
   )
 }
@@ -50,6 +64,11 @@ const App = () => {
         name: 'State of a component',
         exercises: 14,
         id: 3
+      },
+      {
+        name: 'Redux',
+        exercises: 11,
+        id: 4
       }
     ]
   }
