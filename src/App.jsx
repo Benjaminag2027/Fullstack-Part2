@@ -26,10 +26,16 @@ const App = () => {
     event.preventDefault()
 
     let nameUsed = false
+    let numberDiff = false
+    let personId = ''
 
     persons.map(person => {
       if (person.name == newName) {
-        nameUsed = true;
+        nameUsed = true
+        personId = person.id
+      }
+      if (person.number != newNumber) {
+        numberDiff = true
       }
     })
 
@@ -44,18 +50,37 @@ const App = () => {
         .create(personObject)
         .then(response => {
           setPersons(persons.concat(response.data))
+          setNewName('')
+          setNewNumber('')
       })
 
     }
-    else {
-      alert(newName + " is already added to the phonebook")
+    else if (numberDiff) {
+      if (window.confirm(`${newName} is already added to phonebook, replace the old number with a new one?`)) {
+        const personObject = {
+          name: newName,
+          number: newNumber,
+          id: personId
+        }
+
+        personService
+          .update(personId, personObject)
+          .then(response => {
+            setPersons(persons.map(person => person.id === personId ? response.data : person))
+            setNewName('')
+            setNewNumber('')
+          })
+      }
     }
-    setNewName('')
-    setNewNumber('')
+    else {
+      window.alert(newName + " is already added to the phonebook")
+      setNewName('')
+      setNewNumber('')
+    }
   }
 
   const handleDeleteOf = (person) => {
-    if (window.confirm(`Delete ${person.name}?`)) {
+    if (window.confirm(`Delete ${person.name} ?`)) {
       personService
         .deleteNumber(person.id)
         .then(() => {
