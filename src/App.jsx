@@ -80,7 +80,7 @@ const App = () => {
             })
             .catch(error => {
               setPersons(persons.filter(p => p.id !== personId))
-              handleNotification(`The person ${newName} was already deleted from server`, true)
+              handleNotification(`Information of ${newName} has already been removed from server`, true)
               setNewName('')
               setNewNumber('')
             })
