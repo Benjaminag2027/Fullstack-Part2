@@ -4,7 +4,7 @@ import Filter from './Filter'
 import PersonForm from './PersonForm'
 import Persons from './Persons'
 
-import personService from './services/persons' 
+import personService from './services/persons'
 
 const App = () => {
   const [persons, setPersons] = useState([])
@@ -23,6 +23,8 @@ const App = () => {
   }, [])
 
   const addPerson = (event) => {
+    event.preventDefault()
+
     let nameUsed = false
 
     persons.map(person => {
@@ -34,7 +36,8 @@ const App = () => {
     if (!nameUsed) {
       const personObject = {
         name: newName,
-        number: newNumber
+        number: newNumber,
+        id: persons.length
       }
 
       personService
@@ -49,6 +52,16 @@ const App = () => {
     }
     setNewName('')
     setNewNumber('')
+  }
+
+  const handleDeleteOf = (person) => {
+    if (window.confirm(`Delete ${person.name}?`)) {
+      personService
+        .deleteNumber(person.id)
+        .then(() => {
+          setPersons(persons.filter(p => p.id !== person.id))
+        })
+    }
   }
 
   const handleNameChange = (event) => {
@@ -76,7 +89,7 @@ const App = () => {
       <h3>add a new</h3>
       <PersonForm onSubmit={addPerson} onChanges={[handleNameChange, handleNumberChange]}/>
       <h2>Numbers</h2>
-      <Persons showAll={showAll} persons={persons} filter={filter} />
+      <Persons showAll={showAll} persons={persons} filter={filter} handleDelete={handleDeleteOf} />
     </div>
   )
 }
