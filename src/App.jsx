@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import axios from 'axios'
 
 import Filter from './Filter'
 import PersonForm from './PersonForm'
@@ -20,17 +21,23 @@ const App = ({persons}) => {
     })
 
     if (!nameUsed) {
-      event.preventDefault()
-      const nameObject = {
+      const personObject = {
         name: newName,
         number: newNumber
       }
-      setPersons(persons.concat(nameObject))
+
+      axios
+        .post('http://localhost:3001/persons', personObject)
+        .then(response => {
+          persons = persons.concat(personObject)
+        })
+
     }
     else {
       alert(newName + " is already added to the phonebook")
     }
     setNewName('')
+    setNewNumber('')
   }
 
   const handleNameChange = (event) => {
