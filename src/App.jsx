@@ -16,6 +16,7 @@ const App = () => {
   const [filter, setFilter] = useState('')
   const [showAll, setShowAll] = useState(true)
   const [notificationMessage, setNotificationMessage] = useState('')
+  const [NotificationType, setNotificationType] = useState(false)
   const [showNotification, setShowNotification] = useState(false)
 
   useEffect(() => {
@@ -55,7 +56,7 @@ const App = () => {
           .create(personObject)
           .then(response => {
             setPersons(persons.concat(response.data))
-            handleNotification(`Added ${newName}`)
+            handleNotification(`Added ${newName}`, false)
             setNewName('')
             setNewNumber('')
         })
@@ -73,17 +74,26 @@ const App = () => {
             .update(personId, personObject)
             .then(response => {
               setPersons(persons.map(person => person.id === personId ? response.data : person))
-              handleNotification(`Changed ${newName}'s number`)
+              handleNotification(`Changed ${newName}'s number`, false)
+              setNewName('')
+              setNewNumber('')
+            })
+            .catch(error => {
+              setPersons(persons.filter(p => p.id !== personId))
+              handleNotification(`The person ${newName} was already deleted from server`, true)
               setNewName('')
               setNewNumber('')
             })
         }
       }
       else {
-        window.alert(newName + " is already added to the phonebook")
+        handleNotification(`${newName} is already added to the phonebook`, true)
         setNewName('')
         setNewNumber('')
       }
+    }
+    else {
+      handleNotification(`Name or number is empty`, true)
     }
   }
 
@@ -93,6 +103,7 @@ const App = () => {
         .deleteNumber(person.id)
         .then(() => {
           setPersons(persons.filter(p => p.id !== person.id))
+          handleNotification(`${newName} deleted from server`, true)
         })
     }
   }
@@ -115,10 +126,11 @@ const App = () => {
     }
   }
 
-  const handleNotification = (message) => {
+  const handleNotification = (message, isError) => {
     setShowNotification(true)
 
     setNotificationMessage(message)
+    setNotificationType(isError)
 
     setTimeout(() => {
       setShowNotification(false)
@@ -128,7 +140,7 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
-      <Notification message={notificationMessage} isVisible={showNotification}/>
+      <Notification message={notificationMessage} isError={NotificationType} isVisible={showNotification}/>
       <Filter onChange={handleFilterChange}/>
       <h3>add a new</h3>
       <PersonForm onSubmit={addPerson} values={[newName, newNumber]} onChanges={[handleNameChange, handleNumberChange]}/>

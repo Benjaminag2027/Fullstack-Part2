@@ -1,10 +1,10 @@
-const Notification = ({ message, isVisible }) => {
+const Notification = ({ message, isError, isVisible }) => {
   if (message === null || !isVisible) {
     return null
   }
 
   return (
-    <div className="success">
+    <div className={(isError ? "error" : "success")}>
       {message}
     </div>
   )
