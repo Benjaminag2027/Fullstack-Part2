@@ -6,6 +6,8 @@ import Persons from './Persons'
 
 import personService from './services/persons'
 
+import Notification from './components/Notification'
+
 const App = () => {
   const [persons, setPersons] = useState([])
 
@@ -13,6 +15,8 @@ const App = () => {
   const [newNumber, setNewNumber] = useState('')
   const [filter, setFilter] = useState('')
   const [showAll, setShowAll] = useState(true)
+  const [notificationMessage, setNotificationMessage] = useState('')
+  const [showNotification, setShowNotification] = useState(false)
 
   useEffect(() => {
     personService
@@ -25,57 +29,61 @@ const App = () => {
   const addPerson = (event) => {
     event.preventDefault()
 
-    let nameUsed = false
-    let numberDiff = false
-    let personId = ''
+    if (newName !== '' || newNumber !== '') {
+      let nameUsed = false
+      let numberDiff = false
+      let personId = ''
 
-    persons.map(person => {
-      if (person.name == newName) {
-        nameUsed = true
-        personId = person.id
-      }
-      if (person.number != newNumber) {
-        numberDiff = true
-      }
-    })
-
-    if (!nameUsed) {
-      const personObject = {
-        name: newName,
-        number: newNumber,
-        id: persons.length
-      }
-
-      personService
-        .create(personObject)
-        .then(response => {
-          setPersons(persons.concat(response.data))
-          setNewName('')
-          setNewNumber('')
+      persons.map(person => {
+        if (person.name == newName) {
+          nameUsed = true
+          personId = person.id
+        }
+        if (person.number != newNumber) {
+          numberDiff = true
+        }
       })
 
-    }
-    else if (numberDiff) {
-      if (window.confirm(`${newName} is already added to phonebook, replace the old number with a new one?`)) {
+      if (!nameUsed) {
         const personObject = {
           name: newName,
           number: newNumber,
-          id: personId
+          id: persons.length
         }
 
         personService
-          .update(personId, personObject)
+          .create(personObject)
           .then(response => {
-            setPersons(persons.map(person => person.id === personId ? response.data : person))
+            setPersons(persons.concat(response.data))
+            handleNotification(`Added ${newName}`)
             setNewName('')
             setNewNumber('')
-          })
+        })
+
       }
-    }
-    else {
-      window.alert(newName + " is already added to the phonebook")
-      setNewName('')
-      setNewNumber('')
+      else if (numberDiff) {
+        if (window.confirm(`${newName} is already added to phonebook, replace the old number with a new one?`)) {
+          const personObject = {
+            name: newName,
+            number: newNumber,
+            id: personId
+          }
+
+          personService
+            .update(personId, personObject)
+            .then(response => {
+              setPersons(persons.map(person => person.id === personId ? response.data : person))
+              handleNotification(`Changed ${newName}'s number`)
+              setNewName('')
+              setNewNumber('')
+            })
+        }
+      }
+      else {
+        window.alert(newName + " is already added to the phonebook")
+        setNewName('')
+        setNewNumber('')
+      }
     }
   }
 
@@ -107,12 +115,23 @@ const App = () => {
     }
   }
 
+  const handleNotification = (message) => {
+    setShowNotification(true)
+
+    setNotificationMessage(message)
+
+    setTimeout(() => {
+      setShowNotification(false)
+    }, 5000)
+  }
+
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification message={notificationMessage} isVisible={showNotification}/>
       <Filter onChange={handleFilterChange}/>
       <h3>add a new</h3>
-      <PersonForm onSubmit={addPerson} onChanges={[handleNameChange, handleNumberChange]}/>
+      <PersonForm onSubmit={addPerson} values={[newName, newNumber]} onChanges={[handleNameChange, handleNumberChange]}/>
       <h2>Numbers</h2>
       <Persons showAll={showAll} persons={persons} filter={filter} handleDelete={handleDeleteOf} />
     </div>

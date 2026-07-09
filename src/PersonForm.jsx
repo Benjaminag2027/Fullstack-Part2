@@ -1,12 +1,12 @@
-const PersonForm = ({onSubmit, onChanges}) => {
+const PersonForm = ({onSubmit, values, onChanges}) => {
     return (
         <div>
             <form onSubmit={onSubmit}>
                 <div>
-                name: <input onChange={onChanges[0]}/>
+                name: <input value={values[0]} onChange={onChanges[0]}/>
                 </div>
                 <div>
-                number: <input onChange={onChanges[1]}/>
+                number: <input value={values[1]} onChange={onChanges[1]}/>
                 </div>
                 <div>
                 <button type="submit">add</button>
